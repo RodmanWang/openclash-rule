@@ -20,9 +20,9 @@ on:
         default: 100
         type: number
 
-  # 每天北京时间 03:30
+  # 每天北京时间凌晨 01:05 运行
   schedule:
-    - cron: '30 19 * * *'
+    - cron: '05 17 * * *'
 
 concurrency:
   group: repository-maintenance-${{ github.repository }}
