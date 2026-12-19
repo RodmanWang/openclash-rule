@@ -224,7 +224,7 @@ payload:
   - DOMAIN-SUFFIX,redfcv.com
   - DOMAIN-SUFFIX,rergdfh.com
   - DOMAIN-SUFFIX,rhinokeen.com
-  - DOMAIN-SUFFIX,serverlessfans.com 
+  - DOMAIN-SUFFIX,serverlessfans.com
   - DOMAIN-SUFFIX,serverlessfans.net
   - DOMAIN-SUFFIX,shenjing.com
   - DOMAIN-SUFFIX,shujuapi.com
@@ -1214,7 +1214,7 @@ payload:
   - DOMAIN-SUFFIX,gitee.io
   - DOMAIN-SUFFIX,giteeassets.com
   - DOMAIN-SUFFIX,giteeusercontent.com
-  - DOMAIN-SUFFIX,osc.cool	
+  - DOMAIN-SUFFIX,osc.cool
   - DOMAIN-SUFFIX,oschina.net
 # > GOV
   - DOMAIN-SUFFIX,sifasongda.com
@@ -1716,7 +1716,7 @@ payload:
   - DOMAIN-SUFFIX,hunaniptv.com
   - DOMAIN-SUFFIX,miguvideo.com
   - DOMAIN-SUFFIX,migufun.com
-# > Mydrivers  
+# > Mydrivers
   - DOMAIN-SUFFIX,mydrivers.com
   - DOMAIN-SUFFIX,kkeji.com
 # > Mingfuyun
@@ -2974,7 +2974,7 @@ payload:
   - DOMAIN-SUFFIX,p2cdn.com
   - DOMAIN-SUFFIX,sandai.net
   - DOMAIN-SUFFIX,sjzhushou.com
-  - DOMAIN-SUFFIX,sjzhushou.com	
+  - DOMAIN-SUFFIX,sjzhushou.com
   - DOMAIN-SUFFIX,szxlxzb.com
   - DOMAIN-SUFFIX,taogepian.com
   - DOMAIN-SUFFIX,thundercdn.com
