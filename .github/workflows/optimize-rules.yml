@@ -41,6 +41,7 @@ jobs:
 
       - name: Install dependencies
         run: python -m pip install --upgrade pip PyYAML
+          python -m py_compile optimizer/scripts/optimize_rules.py
 
       - name: Organize each provider file in place
         run: |
@@ -58,8 +59,8 @@ jobs:
               raise SystemExit("No rule-provider YAML files found in main")
           for path in files:
               data = yaml.safe_load(path.read_text(encoding="utf-8"))
-              if not isinstance(data, dict) or not isinstance(data.get("payload"), list):
-                  raise SystemExit(f"{path}: expected payload list")
+              if not isinstance(data, dict) or "payload" not in data or (data["payload"] is not None and not isinstance(data["payload"], list)):
+                  raise SystemExit(f"{path}: payload must be a list or empty")
           print(f"Validated {len(files)} provider files")
           PY
 
