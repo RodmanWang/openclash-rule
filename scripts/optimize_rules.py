@@ -8,44 +8,9 @@ import yaml
 HEADER = re.compile(r"^\s*#\s*>\s*(.*?)\s*$")
 ITEM = re.compile(r"^\s*-\s*(.+?)\s*$")
 KINDS = {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","DOMAIN-WILDCARD","IP-CIDR","IP-CIDR6","IP-ASN","GEOIP","GEOSITE","PROCESS-NAME","PROCESS-PATH","PROCESS-PATH-REGEX","SRC-IP-CIDR","SRC-PORT","SRC-PORT-RANGE","DST-PORT","DST-PORT-RANGE","NETWORK","RULE-SET","MATCH","AND","OR","NOT"}
-SUFFIXES = {
-"Google":"google.com googleapis.com googleusercontent.com gstatic.com googlevideo.com ggpht.com 1e100.net youtube.com youtu.be ytimg.com youtube-nocookie.com android.com androidify.com ampproject.org chromium.org chrome.com blogger.com blogspot.com googledrive.com googlecloud.com withgoogle.com",
-"Microsoft":"microsoft.com microsoftonline.com microsoftonline-p.com live.com outlook.com office.com office.net office365.com windows.com windows.net windowsupdate.com azure.com azureedge.net sharepoint.com onedrive.com skype.com xbox.com visualstudio.com",
-"Apple":"apple.com icloud.com mzstatic.com itunes.com appsto.re apple-dns.net",
-"Amazon":"amazon.com amazonaws.com amazon.de amazon.co.uk amazontrust.com cloudfront.net a2z.com awsstatic.com",
-"Meta":"facebook.com fb.com fbcdn.net instagram.com cdninstagram.com whatsapp.com whatsapp.net threads.net messenger.com",
-"Cloudflare":"cloudflare.com cloudflare-dns.com cloudflareinsights.com",
-"Netflix":"netflix.com nflxvideo.net nflximg.net nflxso.net netflix.net",
-"Telegram":"telegram.org t.me telegram.me telegra.ph",
-"Discord":"discord.com discord.gg discordapp.com discord.media",
-"Twitter / X":"twitter.com x.com twimg.com t.co twitterusercontent.com",
-"TikTok":"tiktok.com tiktokcdn.com tiktokv.com byteoversea.com ibytedtos.com",
-"Adobe":"adobe.com adobe.io adobe.net adobedc.net adobelogin.com",
-"Akamai":"akamai.net akamaihd.net akamaized.net akamaistream.net",
-"Steam":"steampowered.com steamcommunity.com steamstatic.com steamcontent.com",
-"Epic Games":"epicgames.com epicgames.dev unrealengine.com",
-"Spotify":"spotify.com scdn.co spotifycdn.com",
-"Dropbox":"dropbox.com dropboxapi.com dropboxusercontent.com",
-"Cloud Storage":"mega.nz box.com pcloud.com terabox.com",
-"DNS":"dns.google dns.sb quad9.net opendns.com nextdns.io",
-"AdGuard":"adguard.com adguard.org adguard.info agrd.io"}
-SUFFIXES={k:sorted(v.split(),key=len,reverse=True) for k,v in SUFFIXES.items()}
-KEYWORDS={"google":"Google","youtube":"Google","gmail":"Google","googleapis":"Google","microsoft":"Microsoft","onedrive":"Microsoft","office":"Microsoft","apple":"Apple","icloud":"Apple","amazon":"Amazon","aws":"Amazon","facebook":"Meta","instagram":"Meta","whatsapp":"Meta","netflix":"Netflix","telegram":"Telegram","discord":"Discord","twitter":"Twitter / X","tiktok":"TikTok","adobe":"Adobe","steam":"Steam","spotify":"Spotify","dropbox":"Dropbox"}
-
 def unquote(s):
  s=s.strip()
  return s[1:-1] if len(s) > 1 and s[0] == s[-1] and s[0] in ("'", '"') else s
-
-def category(body, previous):
- fields=[x.strip() for x in body.split(",")]
- if len(fields)>=2 and fields[0].upper() in {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","DOMAIN-WILDCARD"}:
-  kind,value=fields[0].upper(),unquote(fields[1]).lower().rstrip(".")
-  if kind=="DOMAIN-KEYWORD": return KEYWORDS.get(value,previous or "Other")
-  value=value.lstrip("*.")
-  for vendor,domains in SUFFIXES.items():
-   if any(value==d or value.endswith("."+d) for d in domains): return vendor
-  if any(t in value for t in ("tracker","adservice","doubleclick","adsystem")): return "Advertising"
- return previous or "Other"
 
 def parse(text,path):
  try:
@@ -73,14 +38,21 @@ def build_plan(path):
  start=next((i for i,l in enumerate(lines) if re.match(r"^payload\s*:",l)),None)
  if start is None:
   return {"path":str(path),"status":"skipped-unsupported","content":None}
- groups=defaultdict(list); seen=set(); previous=""; duplicate=0
+ out=lines[:start+1]
+ current_category=""
+ seen_by_category=defaultdict(set)
+ duplicate=0
  parsed_lines=[]
+ expected=[]
+ categories=[]
  for line in lines[start+1:]:
   if not line.strip():
    continue
   h=HEADER.match(line)
   if h:
-   previous=h.group(1).strip() or "Other"
+   current_category=h.group(1).strip().casefold()
+   categories.append(h.group(1).strip() or "Other")
+   out.append(line)
    continue
   # Do not relocate free-form comments, directives, nested YAML, or unknown lines.
   # Skipping the whole file is safer than detaching comments from their rules.
@@ -97,34 +69,26 @@ def build_plan(path):
   if not isinstance(parsed,list) or len(parsed)!=1 or not isinstance(parsed[0],str):
    return {"path":str(path),"status":"skipped-unsupported","content":None}
   parsed_lines.append(parsed[0])
-  # Only recognized Clash rules are eligible for categorization/deduplication.
+  # Only recognized Clash rules are eligible for deduplication.
   unquoted=unquote(body)
   if body.startswith(("'",'"')) or unquoted.split(",",1)[0].upper() not in KINDS:
    return {"path":str(path),"status":"skipped-unsupported","content":None}
   key=re.sub(r"\s+","",parsed[0]).lower()
-  if key in seen:
+  if key in seen_by_category[current_category]:
    duplicate+=1
    continue
-  seen.add(key)
-  groups[category(unquoted,previous)].append(line)
+  seen_by_category[current_category].add(key)
+  expected.append(parsed[0])
+  out.append(line)
  if parsed_lines != payload:
   raise ValueError(f"{path}: source-line/payload mismatch; refusing to rewrite")
- out=lines[:start+1]
- cats=sorted(groups,key=lambda x:(x=="Other",x.casefold()))
- for cat in cats:
-  out.append("# > "+cat)
-  out.extend(groups[cat])
  result="\n".join(out).rstrip()+"\n"
  after=parse(result,path)
- expected={re.sub(r"\s+","",x).lower() for x in parsed_lines}
- actual=[re.sub(r"\s+","",x).lower() for x in after]
- # Category sorting intentionally changes cross-category order. Validate the
- # rule set instead: every unique source rule must remain, with no extras.
- if len(actual) != len(expected) or set(actual) != expected:
+ if after != expected:
   raise ValueError(f"{path}: semantic payload validation failed")
  return {"path":str(path),"status":"updated" if result!=original else "unchanged",
          "content":result,"before":len(payload),"duplicates":duplicate,"after":len(after),
-         "unclassified":len(groups.get("Other",[])),"categories":cats}
+         "unclassified":0,"categories":categories}
 
 def optimize_all(root):
  files=sorted(list(root.rglob("*.yaml"))+list(root.rglob("*.yml")))
