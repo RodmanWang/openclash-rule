@@ -48,13 +48,13 @@ class OptimizerSafetyTests(unittest.TestCase):
 
     def test_categories_and_rule_ownership_are_preserved(self):
         text = (
-            "payload:\\n"
-            "# > Zulu\\n"
-            "  - DOMAIN-SUFFIX,google.com\\n"
-            "  - DOMAIN-SUFFIX,google.com\\n"
-            "# > Alpha\\n"
-            "  - DOMAIN-SUFFIX,microsoft.com\\n"
-            "  - DOMAIN-SUFFIX,google.com\\n"
+            "payload:\n"
+            "# > Zulu\n"
+            "  - DOMAIN-SUFFIX,google.com\n"
+            "  - DOMAIN-SUFFIX,google.com\n"
+            "# > Alpha\n"
+            "  - DOMAIN-SUFFIX,microsoft.com\n"
+            "  - DOMAIN-SUFFIX,google.com\n"
         )
         path = self.write("categories.yaml", text)
         plans = optimizer.optimize_all(self.root)
@@ -67,9 +67,9 @@ class OptimizerSafetyTests(unittest.TestCase):
             2,
             "same rule in different existing categories must remain in both",
         )
-        self.assertIn("# > Zulu\\n  - DOMAIN-SUFFIX,google.com\\n# > Alpha", result)
+        self.assertIn("# > Zulu\n  - DOMAIN-SUFFIX,google.com\n# > Alpha", result)
         self.assertIn(
-            "# > Alpha\\n  - DOMAIN-SUFFIX,microsoft.com\\n  - DOMAIN-SUFFIX,google.com",
+            "# > Alpha\n  - DOMAIN-SUFFIX,microsoft.com\n  - DOMAIN-SUFFIX,google.com",
             result,
         )
 
