@@ -66,10 +66,7 @@ jobs:
 
       - name: Audit provider rules (report only)
         continue-on-error: true
-        run: |
-          python optimizer/scripts/audit_rules.py \\
-            --root target/rule-provider \\
-            --report target/reports/rule-audit.md
+        run: python optimizer/scripts/audit_rules.py --root target/rule-provider --report target/reports/rule-audit.md
 
       - name: Organize each provider file in place
         run: |
@@ -110,4 +107,4 @@ jobs:
             - 只在当前文件内进行厂商/服务分类。
             - 严禁跨文件移动、复制、合并、拆分或删除规则。
             - 保留文件归属、分类内顺序、规则参数和分流语义。
-            - 优化报告位于 reports/rule-optimization.md。
+            - 优化报告位于 reports/rule-optimization.md；规则静态检查报告位于 reports/rule-audit.md。
