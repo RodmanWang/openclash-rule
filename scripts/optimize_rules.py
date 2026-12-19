@@ -78,7 +78,7 @@ def build_plan(path):
   out.append(line)
  if parsed_lines != payload:
   raise ValueError(f"{path}: source-line/payload mismatch; refusing to rewrite")
- result="\\n".join(out).rstrip()+"\\n"
+ result="\n".join(out).rstrip()+"\n"
  after=parse(result,path)
  if after != expected:
   raise ValueError(f"{path}: semantic payload validation failed")
