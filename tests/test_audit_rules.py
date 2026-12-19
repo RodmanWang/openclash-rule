@@ -54,3 +54,30 @@ class RuleAuditTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_flags_missing_comma_after_rule_type(self):
+        issues = self.audit("payload:\\n  - DOMAIN-SUFFIX example.com\\n")
+        self.assertTrue(any("missing the required ASCII comma" in x["message"] for x in issues))
+
+    def test_flags_missing_yaml_list_marker(self):
+        issues = self.audit("payload:\\n  DOMAIN-SUFFIX,example.com\\n")
+        self.assertTrue(any("missing YAML list marker '-'" in x["message"] for x in issues))
+
+    def test_flags_ascii_semicolon_and_keyword_trailing_slashes(self):
+        issues = self.audit(
+            "payload:\\n"
+            "  - DOMAIN-KEYWORD,aliapp/\\n"
+            "  - DOMAIN-KEYWORD,aliapp\\\\\\n"
+            "  - DOMAIN-KEYWORD,aliapp;\\n"
+        )
+        messages = [x["message"] for x in issues]
+        self.assertTrue(any("trailing slash or backslash" in x for x in messages))
+        self.assertTrue(any("non-ASCII punctuation" in x for x in messages))
+
+    def test_accepts_cidr_slash_and_regex_escape(self):
+        issues = self.audit(
+            "payload:\\n"
+            "  - IP-CIDR,192.0.2.0/24,no-resolve\\n"
+            "  - DOMAIN-REGEX,example\\\\.com\\n"
+        )
+        self.assertEqual(issues, [])
