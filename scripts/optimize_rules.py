@@ -8,6 +8,10 @@ import yaml
 HEADER = re.compile(r"^\s*#\s*>\s*(.*?)\s*$")
 ITEM = re.compile(r"^\s*-\s*(.+?)\s*$")
 KINDS = {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","DOMAIN-WILDCARD","IP-CIDR","IP-CIDR6","IP-ASN","GEOIP","GEOSITE","PROCESS-NAME","PROCESS-PATH","PROCESS-PATH-REGEX","SRC-IP-CIDR","SRC-PORT","SRC-PORT-RANGE","DST-PORT","DST-PORT-RANGE","NETWORK","RULE-SET","MATCH","AND","OR","NOT"}
+def unquote(s):
+ s=s.strip()
+ return s[1:-1] if len(s) > 1 and s[0] == s[-1] and s[0] in ("'", '"') else s
+
 def parse(text,path):
  try:
   data=yaml.safe_load(text)
