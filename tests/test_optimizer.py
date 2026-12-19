@@ -46,21 +46,31 @@ class OptimizerSafetyTests(unittest.TestCase):
         self.assertEqual(bad.read_text(encoding="utf-8"), "payload: [broken\n")
 
 
-    def test_category_sorting_does_not_fail_semantic_validation(self):
+    def test_categories_and_rule_ownership_are_preserved(self):
         text = (
-            "payload:\n"
-            "# > Zulu\n"
-            "  - DOMAIN-SUFFIX,zulu.example\n"
-            "# > Alpha\n"
-            "  - DOMAIN-SUFFIX,alpha.example\n"
+            "payload:\\n"
+            "# > Zulu\\n"
+            "  - DOMAIN-SUFFIX,google.com\\n"
+            "  - DOMAIN-SUFFIX,google.com\\n"
+            "# > Alpha\\n"
+            "  - DOMAIN-SUFFIX,microsoft.com\\n"
+            "  - DOMAIN-SUFFIX,google.com\\n"
         )
         path = self.write("categories.yaml", text)
         plans = optimizer.optimize_all(self.root)
         self.assertEqual(plans[0]["status"], "updated")
-        payload = optimizer.parse(path.read_text(encoding="utf-8"), path)
+        self.assertEqual(plans[0]["duplicates"], 1)
+        result = path.read_text(encoding="utf-8")
+        self.assertLess(result.index("# > Zulu"), result.index("# > Alpha"))
         self.assertEqual(
-            set(payload),
-            {"DOMAIN-SUFFIX,zulu.example", "DOMAIN-SUFFIX,alpha.example"},
+            result.count("  - DOMAIN-SUFFIX,google.com"),
+            2,
+            "same rule in different existing categories must remain in both",
+        )
+        self.assertIn("# > Zulu\\n  - DOMAIN-SUFFIX,google.com\\n# > Alpha", result)
+        self.assertIn(
+            "# > Alpha\\n  - DOMAIN-SUFFIX,microsoft.com\\n  - DOMAIN-SUFFIX,google.com",
+            result,
         )
 
     def test_duplicate_removal_is_file_local_and_semantics_checked(self):
