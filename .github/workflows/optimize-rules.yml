@@ -1,0 +1,84 @@
+name: OpenClash 规则自动整理
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: openclash-rule-optimizer
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 工作流定义和优化脚本来自默认分支 rm
+      - name: Checkout default branch (rm)
+        uses: actions/checkout@v4
+        with:
+          ref: rm
+          path: optimizer
+          fetch-depth: 1
+
+      # 规则文件仍位于 main；仅将 main 作为待处理数据检出
+      - name: Checkout rule source (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: target
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip PyYAML
+
+      - name: Organize each provider file in place
+        run: |
+          python optimizer/scripts/optimize_rules.py \
+            --root target/rule-provider \
+            --report target/reports/rule-optimization.md
+
+      - name: Validate every provider YAML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          files = sorted(list(Path("target/rule-provider").rglob("*.yaml")) + list(Path("target/rule-provider").rglob("*.yml")))
+          if not files:
+              raise SystemExit("No rule-provider YAML files found in main")
+          for path in files:
+              data = yaml.safe_load(path.read_text(encoding="utf-8"))
+              if not isinstance(data, dict) or not isinstance(data.get("payload"), list):
+                  raise SystemExit(f"{path}: expected payload list")
+          print(f"Validated {len(files)} provider files")
+          PY
+
+      # PR 以 main 为目标，工作流本身留在 rm，不把工作流文件带入规则分支
+      - name: Create optimization PR against main
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: target
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: automation/openclash-rule-optimizer
+          delete-branch: false
+          commit-message: "chore: organize OpenClash rule providers"
+          title: "chore: 自动整理 OpenClash 规则分类"
+          body: |
+            本 PR 由默认分支 rm 中的工作流执行，规则源来自 main。
+
+            - 每个 YAML provider 文件独立整理、独立去重、独立校验。
+            - 只在当前文件内进行厂商/服务分类。
+            - 严禁跨文件移动、复制、合并、拆分或删除规则。
+            - 保留文件归属、分类内顺序、规则参数和分流语义。
+            - 优化报告位于 reports/rule-optimization.md。
