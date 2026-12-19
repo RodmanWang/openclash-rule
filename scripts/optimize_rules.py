@@ -69,7 +69,7 @@ def build_plan(path):
   unquoted=unquote(body)
   if body.startswith(("'",'"')) or unquoted.split(",",1)[0].upper() not in KINDS:
    return {"path":str(path),"status":"skipped-unsupported","content":None}
-  key=re.sub(r"\\s+","",parsed[0]).lower()
+  key=re.sub(r"\s+","",parsed[0]).lower()
   if key in seen_by_category[current_category]:
    duplicate+=1
    continue
