@@ -66,6 +66,17 @@ def audit_file(path):
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError as exc:
+        lines = text.splitlines()
+        missing_dash = []
+        for line_no, raw in enumerate(lines, 1):
+            stripped = raw.strip()
+            if not stripped or stripped.startswith("#") or stripped.startswith("-"):
+                continue
+            candidate = re.match(r"^([A-Z][A-Z0-9-]*)(?:[,，;；]|\\s+)", stripped)
+            if candidate and candidate.group(1).upper() in RULE_TYPES:
+                missing_dash.append(line_no)
+        if missing_dash:
+            return [_issue(path, line_no, "ERROR", "possible missing YAML list marker '-' before rule entry") for line_no in missing_dash]
         return [_issue(path, 1, "ERROR", f"invalid YAML: {exc}")]
     if not isinstance(data, dict) or "payload" not in data:
         return [_issue(path, 1, "ERROR", "missing top-level payload key")]
@@ -90,12 +101,17 @@ def audit_file(path):
             issues.append(_issue(path, line_no, "ERROR", "rule payload item must be a string"))
             continue
 
-        bad_punctuation = sorted(set(ch for ch in match.group(1) if ch in ASCII_PUNCTUATION))
+        bad_punctuation = sorted(set(ch for ch in match.group(1) if ch in ASCII_PUNCTUATION or ch == ";"))
         if bad_punctuation:
             chars = " ".join(f"U+{ord(ch):04X}({ch})" for ch in bad_punctuation)
             issues.append(_issue(path, line_no, "ERROR", f"non-ASCII punctuation in rule; use English ASCII punctuation: {chars}"))
 
         value = item.strip()
+        # Catch a known rule type followed by whitespace where the required ASCII comma is missing.
+        missing_comma = re.match(r"^([A-Z][A-Z0-9-]*)\\s+([^,].*)$", value)
+        if missing_comma and missing_comma.group(1).upper() in RULE_TYPES:
+            issues.append(_issue(path, line_no, "ERROR", f"{missing_comma.group(1)} is missing the required ASCII comma after the rule type"))
+            continue
         # Some IP providers intentionally store bare CIDR strings as YAML scalars.
         if "," not in value:
             try:
@@ -121,7 +137,10 @@ def audit_file(path):
             issues.append(_issue(path, line_no, "ERROR", f"{kind} expects {limits[0]}-{limits[1]} comma-separated fields, got {len(parts)}"))
             continue
 
-        if kind in {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD"} and len(parts) >= 2:
+        if kind == "DOMAIN-KEYWORD" and len(parts) >= 2:
+            if parts[1].endswith(("/", "\\\\")):
+                issues.append(_issue(path, line_no, "ERROR", f"invalid trailing slash or backslash in DOMAIN-KEYWORD value {parts[1]!r}"))
+        elif kind in {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD"} and len(parts) >= 2:
             if not _valid_domain(parts[1]):
                 issues.append(_issue(path, line_no, "ERROR", f"malformed domain value {parts[1]!r}"))
         elif kind in {"IP-CIDR", "IP-CIDR6", "SRC-IP-CIDR"} and len(parts) >= 2:
