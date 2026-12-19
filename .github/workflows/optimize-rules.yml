@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * 1"
+  pull_request:
+    branches: [rm]
+    paths:
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/optimize-rules.yml"
 
 permissions:
   contents: write
@@ -14,7 +20,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install PyYAML
+      - run: python -m py_compile scripts/optimize_rules.py
+      - run: python -m unittest discover -s tests -v
+
   optimize:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
