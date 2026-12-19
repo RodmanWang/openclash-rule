@@ -70,7 +70,7 @@ def build_plan(path):
  if payload is None:
   return {"path":str(path),"status":"skip-empty","content":None}
  lines=original.splitlines()
- start=next((i for i,l in enumerate(lines) if re.match(r"^payload\\s*:",l)),None)
+ start=next((i for i,l in enumerate(lines) if re.match(r"^payload\s*:",l)),None)
  if start is None:
   return {"path":str(path),"status":"skipped-unsupported","content":None}
  groups=defaultdict(list); seen=set(); previous=""; duplicate=0
@@ -101,7 +101,7 @@ def build_plan(path):
   unquoted=unquote(body)
   if body.startswith(("'",'"')) or unquoted.split(",",1)[0].upper() not in KINDS:
    return {"path":str(path),"status":"skipped-unsupported","content":None}
-  key=re.sub(r"\\s+","",parsed[0]).lower()
+  key=re.sub(r"\s+","",parsed[0]).lower()
   if key in seen:
    duplicate+=1
    continue
@@ -114,10 +114,10 @@ def build_plan(path):
  for cat in cats:
   out.append("# > "+cat)
   out.extend(groups[cat])
- result="\\n".join(out).rstrip()+"\\n"
+ result="\n".join(out).rstrip()+"\n"
  after=parse(result,path)
- expected=[x for i,x in enumerate(parsed_lines) if re.sub(r"\\s+","",x).lower() not in {
-  re.sub(r"\\s+","",y).lower() for y in parsed_lines[:i]
+ expected=[x for i,x in enumerate(parsed_lines) if re.sub(r"\s+","",x).lower() not in {
+  re.sub(r"\s+","",y).lower() for y in parsed_lines[:i]
  }]
  if after != expected:
   raise ValueError(f"{path}: semantic payload validation failed")
@@ -137,10 +137,10 @@ def optimize_all(root):
   except Exception as e:
    errors.append(str(e))
  if errors:
-  raise ValueError("Preflight failed; no provider files were modified:\\n- "+"\\n- ".join(errors))
+  raise ValueError("Preflight failed; no provider files were modified:\n- "+"\n- ".join(errors))
  for plan in plans:
   if plan["content"] is not None and plan["status"]=="updated":
-   Path(plan["path"]).write_text(plan["content"],encoding="utf-8",newline="\\n")
+   Path(plan["path"]).write_text(plan["content"],encoding="utf-8",newline="\n")
  return plans
 
 def main():
@@ -157,5 +157,5 @@ def main():
  report += ["","## 分类详情",""]
  for x in results:
   if x.get("categories"): report += [f"### {x['path']}",", ".join(x["categories"]),""] 
- rp=Path(a.report); rp.parent.mkdir(parents=True,exist_ok=True); rp.write_text("\\n".join(report).rstrip()+"\\n",encoding="utf-8"); print("\\n".join(report)); return 0
+ rp=Path(a.report); rp.parent.mkdir(parents=True,exist_ok=True); rp.write_text("\n".join(report).rstrip()+"\n",encoding="utf-8"); print("\n".join(report)); return 0
 if __name__=="__main__": raise SystemExit(main())
