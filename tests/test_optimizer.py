@@ -48,11 +48,11 @@ class OptimizerSafetyTests(unittest.TestCase):
 
     def test_category_sorting_does_not_fail_semantic_validation(self):
         text = (
-            "payload:\\n"
-            "# > Zulu\\n"
-            "  - DOMAIN-SUFFIX,zulu.example\\n"
-            "# > Alpha\\n"
-            "  - DOMAIN-SUFFIX,alpha.example\\n"
+            "payload:\n"
+            "# > Zulu\n"
+            "  - DOMAIN-SUFFIX,zulu.example\n"
+            "# > Alpha\n"
+            "  - DOMAIN-SUFFIX,alpha.example\n"
         )
         path = self.write("categories.yaml", text)
         plans = optimizer.optimize_all(self.root)
