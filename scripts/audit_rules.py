@@ -31,7 +31,7 @@ FIELD_COUNTS = {
     "RULE-SET": (2, 4), "SUB-RULE": (2, 3), "DOMAIN-SET": (2, 3),
     "IP-SET": (2, 3), "MATCH": (1, 2),
 }
-RULE_LINE = re.compile(r"^\\s*-\\s+(.+?)\\s*$")
+RULE_LINE = re.compile(r"^\s*-\s+(.+?)\s*$")
 ASCII_PUNCTUATION = set("，、；：！＠＃＄％＾＆＊（）－—–‐‑−＝＋［］｛｝｜＼／？“”‘’")
 
 def _issue(path, line, severity, message):
@@ -171,8 +171,8 @@ def main():
         lines.append("未发现本检查覆盖范围内的明显语法或字符错误。")
     report = Path(args.report)
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
-    print("\\n".join(lines))
+    report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
     return 1 if issues else 0
 
 if __name__ == "__main__":
