@@ -34,7 +34,7 @@ KEYWORDS={"google":"Google","youtube":"Google","gmail":"Google","googleapis":"Go
 
 def unquote(s):
  s=s.strip()
- return s[1:-1] if len(s)>1 and s[0]==s[-1] and s[0] in "'\\"" else s
+ return s[1:-1] if len(s) > 1 and s[0] == s[-1] and s[0] in ("'", '"') else s
 
 def category(body, previous):
  fields=[x.strip() for x in body.split(",")]
