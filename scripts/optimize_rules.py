@@ -48,53 +48,114 @@ def category(body, previous):
  return previous or "Other"
 
 def parse(text,path):
- try: data=yaml.safe_load(text)
- except yaml.YAMLError as e: raise ValueError(f"{path}: invalid YAML: {e}")
- if not isinstance(data,dict) or not isinstance(data.get("payload"),list): raise ValueError(f"{path}: expected payload list")
- return data["payload"]
+ try:
+  data=yaml.safe_load(text)
+ except yaml.YAMLError as e:
+  raise ValueError(f"{path}: invalid YAML: {e}")
+ if not isinstance(data,dict) or "payload" not in data:
+  raise ValueError(f"{path}: top-level mapping or payload key missing")
+ payload=data["payload"]
+ # An intentionally empty provider (for example NoPass.yaml) is valid.
+ if payload is None:
+  return None
+ if not isinstance(payload,list):
+  raise ValueError(f"{path}: payload must be a list or empty")
+ if not all(isinstance(item,str) for item in payload):
+  raise ValueError(f"{path}: payload contains a non-string item")
+ return payload
 
-def optimize(path):
- # Isolation invariant: all state below is created inside this call for this one file.
- original=path.read_text(encoding="utf-8-sig"); payload=parse(original,path); lines=original.splitlines()
- start=next((i for i,l in enumerate(lines) if re.match(r"^\s*payload\s*:",l)),None)
- if start is None: return {"path":str(path),"status":"skipped"}
- groups=defaultdict(list); seen=set(); previous=""; duplicate=0; count=0; tail=[]
+def build_plan(path):
+ original=path.read_text(encoding="utf-8-sig")
+ payload=parse(original,path)
+ if payload is None:
+  return {"path":str(path),"status":"skip-empty","content":None}
+ lines=original.splitlines()
+ start=next((i for i,l in enumerate(lines) if re.match(r"^payload\\s*:",l)),None)
+ if start is None:
+  return {"path":str(path),"status":"skipped-unsupported","content":None}
+ groups=defaultdict(list); seen=set(); previous=""; duplicate=0
+ parsed_lines=[]
  for line in lines[start+1:]:
+  if not line.strip():
+   continue
   h=HEADER.match(line)
-  if h: previous=h.group(1).strip() or "Other"; continue
+  if h:
+   previous=h.group(1).strip() or "Other"
+   continue
+  # Do not relocate free-form comments, directives, nested YAML, or unknown lines.
+  # Skipping the whole file is safer than detaching comments from their rules.
+  if line.lstrip().startswith("#"):
+   return {"path":str(path),"status":"skipped-comments","content":None}
   m=ITEM.match(line)
-  if m:
-   body=m.group(1).strip()
-   if not (body.startswith("'") or body.startswith('"') or body.split(",",1)[0].upper() in KINDS):
-    groups[previous or "Other"].append(line); continue
-   count+=1; key=re.sub(r"\s+","",body).lower()
-   if key in seen: duplicate+=1; continue
-   seen.add(key); groups[category(body,previous)].append(line)
-  elif line.strip(): tail.append(line)
+  if not m:
+   return {"path":str(path),"status":"skipped-unsupported","content":None}
+  body=m.group(1).strip()
+  try:
+   parsed=yaml.safe_load("- "+body)
+  except yaml.YAMLError:
+   return {"path":str(path),"status":"skipped-unsupported","content":None}
+  if not isinstance(parsed,list) or len(parsed)!=1 or not isinstance(parsed[0],str):
+   return {"path":str(path),"status":"skipped-unsupported","content":None}
+  parsed_lines.append(parsed[0])
+  # Only recognized Clash rules are eligible for categorization/deduplication.
+  unquoted=unquote(body)
+  if body.startswith(("'",'"')) or unquoted.split(",",1)[0].upper() not in KINDS:
+   return {"path":str(path),"status":"skipped-unsupported","content":None}
+  key=re.sub(r"\\s+","",parsed[0]).lower()
+  if key in seen:
+   duplicate+=1
+   continue
+  seen.add(key)
+  groups[category(unquoted,previous)].append(line)
+ if parsed_lines != payload:
+  raise ValueError(f"{path}: source-line/payload mismatch; refusing to rewrite")
  out=lines[:start+1]
  cats=sorted(groups,key=lambda x:(x=="Other",x.casefold()))
- for cat in cats: out.append("# > "+cat); out.extend(groups[cat])
- out.extend(tail); result="\n".join(out).rstrip()+"\n"
+ for cat in cats:
+  out.append("# > "+cat)
+  out.extend(groups[cat])
+ result="\\n".join(out).rstrip()+"\\n"
  after=parse(result,path)
- if len(after)!=len(payload)-duplicate: raise ValueError(f"{path}: payload count validation failed")
- changed=result!=original
- if changed: path.write_text(result,encoding="utf-8",newline="\n")
- return {"path":str(path),"status":"updated" if changed else "unchanged","before":len(payload),"duplicates":duplicate,"after":len(after),"unclassified":len(groups.get("Other",[])),"categories":cats}
+ expected=[x for i,x in enumerate(parsed_lines) if re.sub(r"\\s+","",x).lower() not in {
+  re.sub(r"\\s+","",y).lower() for y in parsed_lines[:i]
+ }]
+ if after != expected:
+  raise ValueError(f"{path}: semantic payload validation failed")
+ return {"path":str(path),"status":"updated" if result!=original else "unchanged",
+         "content":result,"before":len(payload),"duplicates":duplicate,"after":len(after),
+         "unclassified":len(groups.get("Other",[])),"categories":cats}
+
+def optimize_all(root):
+ files=sorted(list(root.rglob("*.yaml"))+list(root.rglob("*.yml")))
+ if not files:
+  raise ValueError("No YAML provider files found")
+ plans=[]; errors=[]
+ # Full preflight: build and validate every plan before the first write.
+ for path in files:
+  try:
+   plans.append(build_plan(path))
+  except Exception as e:
+   errors.append(str(e))
+ if errors:
+  raise ValueError("Preflight failed; no provider files were modified:\\n- "+"\\n- ".join(errors))
+ for plan in plans:
+  if plan["content"] is not None and plan["status"]=="updated":
+   Path(plan["path"]).write_text(plan["content"],encoding="utf-8",newline="\\n")
+ return plans
 
 def main():
  p=argparse.ArgumentParser(); p.add_argument("--root",default="rule-provider"); p.add_argument("--report",default="reports/rule-optimization.md"); a=p.parse_args()
  root=Path(a.root)
  if not root.exists(): raise SystemExit(f"Rule directory missing: {root}")
- files=sorted(list(root.rglob("*.yaml"))+list(root.rglob("*.yml")))
- if not files: raise SystemExit("No YAML provider files found")
- results=[]
- for f in files:
-  try: results.append(optimize(f))
-  except Exception as e: print("ERROR:",e,file=sys.stderr); return 1
- report=["# OpenClash 规则整理报告","",f"- 扫描文件：{len(results)}",f"- 更新文件：{sum(x['status']=='updated' for x in results)}",f"- 去重数量：{sum(x.get('duplicates',0) for x in results)}","","## 文件隔离原则","","- 每个 YAML 文件独立处理，分类状态、去重集合和计数均不跨文件共享。","- 绝不在文件之间移动、复制、合并或拆分规则；每条规则只可能留在原文件。","","| 文件 | 状态 | 整理前 | 去重 | 整理后 | 未分类 |","|---|---:|---:|---:|---:|---:|"]
- for x in results: report.append(f"| {x['path']} | {x['status']} | {x.get('before',0)} | {x.get('duplicates',0)} | {x.get('after',0)} | {x.get('unclassified',0)} |")
- report += ["","## 其他安全边界","","- 厂商/服务分类仅在当前文件内调整；不确定归属保留在原分类或 Other。","- 保留分类内规则顺序；不合并 CIDR、不删除父子域名、不更改策略参数。","- YAML 解析及每个文件 payload 数量校验通过后才写回。","","## 分类详情",""]
+ try:
+  results=optimize_all(root)
+ except Exception as e:
+  print("ERROR:",e,file=sys.stderr); return 1
+ report=["# OpenClash 规则整理报告","",f"- 扫描文件：{len(results)}",f"- 更新文件：{sum(x['status']=='updated' for x in results)}",f"- 去重数量：{sum(x.get('duplicates',0) for x in results)}",f"- 空 payload 跳过：{sum(x['status']=='skip-empty' for x in results)}","","## 文件隔离与安全原则","","- 所有 provider 在完整预检通过后才写入；任一 YAML/结构错误则零文件写入。","- 每个文件独立分类和去重；绝不跨文件移动、复制、合并、拆分或删除规则。","- 含普通注释、复杂结构或无法可靠识别的文件保持原样并跳过。","- 空 payload（包括 NoPass.yaml）合法，原样保留。","","| 文件 | 状态 | 整理前 | 去重 | 整理后 | 未分类 |","|---|---|---:|---:|---:|---:|"]
+ for x in results:
+  report.append(f"| {x['path']} | {x['status']} | {x.get('before',0)} | {x.get('duplicates',0)} | {x.get('after',0)} | {x.get('unclassified',0)} |")
+ report += ["","## 分类详情",""]
  for x in results:
   if x.get("categories"): report += [f"### {x['path']}",", ".join(x["categories"]),""] 
- rp=Path(a.report); rp.parent.mkdir(parents=True,exist_ok=True); rp.write_text("\n".join(report).rstrip()+"\n",encoding="utf-8"); print("\n".join(report)); return 0
+ rp=Path(a.report); rp.parent.mkdir(parents=True,exist_ok=True); rp.write_text("\\n".join(report).rstrip()+"\\n",encoding="utf-8"); print("\\n".join(report)); return 0
 if __name__=="__main__": raise SystemExit(main())
