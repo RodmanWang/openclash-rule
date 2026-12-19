@@ -56,7 +56,7 @@ def parse(text,path):
   raise ValueError(f"{path}: top-level mapping or payload key missing")
  payload=data["payload"]
  # An intentionally empty provider (for example NoPass.yaml) is valid.
- if payload is None:
+ if payload is None or payload == []:
   return None
  if not isinstance(payload,list):
   raise ValueError(f"{path}: payload must be a list or empty")
