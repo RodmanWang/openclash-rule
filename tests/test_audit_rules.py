@@ -19,37 +19,37 @@ class RuleAuditTests(unittest.TestCase):
 
     def test_flags_fullwidth_comma_and_dash(self):
         issues = self.audit(
-            "payload:\\n"
-            "  - DOMAIN-SUFFIX，example.com\\n"
-            "  - DOMAIN－SUFFIX,example.org\\n"
+            "payload:\n"
+            "  - DOMAIN-SUFFIX，example.com\n"
+            "  - DOMAIN－SUFFIX,example.org\n"
         )
         messages = [issue["message"] for issue in issues]
         self.assertTrue(any("non-ASCII punctuation" in message for message in messages))
 
     def test_suggests_typo_in_rule_type(self):
-        issues = self.audit("payload:\\n  - DOMIAN-SUFFIX,example.com\\n")
+        issues = self.audit("payload:\n  - DOMIAN-SUFFIX,example.com\n")
         self.assertTrue(any("possible rule-type typo: DOMAIN-SUFFIX" in x["message"] for x in issues))
 
     def test_flags_malformed_domain_and_cidr(self):
         issues = self.audit(
-            "payload:\\n"
-            "  - DOMAIN-SUFFIX,example..com\\n"
-            "  - IP-CIDR,999.1.1.0/24\\n"
+            "payload:\n"
+            "  - DOMAIN-SUFFIX,example..com\n"
+            "  - IP-CIDR,999.1.1.0/24\n"
         )
         self.assertTrue(any("malformed domain" in x["message"] for x in issues))
         self.assertTrue(any("invalid IP-CIDR" in x["message"] for x in issues))
 
     def test_accepts_ascii_rules_and_bare_ip_networks(self):
         issues = self.audit(
-            "payload:\\n"
-            "  - DOMAIN-SUFFIX,example.com\\n"
-            "  - IP-CIDR,192.0.2.0/24,no-resolve\\n"
-            "  - '2001:db8::/32'\\n"
+            "payload:\n"
+            "  - DOMAIN-SUFFIX,example.com\n"
+            "  - IP-CIDR,192.0.2.0/24,no-resolve\n"
+            "  - '2001:db8::/32'\n"
         )
         self.assertEqual(issues, [])
 
     def test_empty_provider_is_valid(self):
-        self.assertEqual(self.audit("payload:\\n"), [])
+        self.assertEqual(self.audit("payload:\n"), [])
 
 
 if __name__ == "__main__":
