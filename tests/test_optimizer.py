@@ -45,6 +45,24 @@ class OptimizerSafetyTests(unittest.TestCase):
         self.assertEqual(good.read_text(encoding="utf-8"), before)
         self.assertEqual(bad.read_text(encoding="utf-8"), "payload: [broken\n")
 
+
+    def test_category_sorting_does_not_fail_semantic_validation(self):
+        text = (
+            "payload:\\n"
+            "# > Zulu\\n"
+            "  - DOMAIN-SUFFIX,zulu.example\\n"
+            "# > Alpha\\n"
+            "  - DOMAIN-SUFFIX,alpha.example\\n"
+        )
+        path = self.write("categories.yaml", text)
+        plans = optimizer.optimize_all(self.root)
+        self.assertEqual(plans[0]["status"], "updated")
+        payload = optimizer.parse(path.read_text(encoding="utf-8"), path)
+        self.assertEqual(
+            set(payload),
+            {"DOMAIN-SUFFIX,zulu.example", "DOMAIN-SUFFIX,alpha.example"},
+        )
+
     def test_duplicate_removal_is_file_local_and_semantics_checked(self):
         self.write("one.yaml", "payload:\n  - DOMAIN-SUFFIX,example.com\n  - DOMAIN-SUFFIX,example.com\n")
         self.write("two.yaml", "payload:\n  - DOMAIN-SUFFIX,example.com\n")
