@@ -84,6 +84,16 @@ def audit_file(path):
     if payload is None or payload == []:
         return []
     if not isinstance(payload, list):
+        missing_dash = []
+        for line_no, raw in enumerate(text.splitlines(), 1):
+            stripped = raw.strip()
+            if not stripped or stripped.startswith("#") or stripped.startswith("-") or stripped == "payload:":
+                continue
+            candidate = re.match(r"^([A-Z][A-Z0-9-]*)(?:[,，;；]|\\s+)", stripped)
+            if candidate and candidate.group(1).upper() in RULE_TYPES:
+                missing_dash.append(line_no)
+        if missing_dash:
+            return [_issue(path, line_no, "ERROR", "possible missing YAML list marker '-' before rule entry") for line_no in missing_dash]
         return [_issue(path, 1, "ERROR", "payload must be a list or empty")]
 
     issues = []
@@ -109,6 +119,11 @@ def audit_file(path):
         value = item.strip()
         # Catch a known rule type followed by whitespace where the required ASCII comma is missing.
         missing_comma = re.match(r"^([A-Z][A-Z0-9-]*)\s+([^,].*)$", value)
+        if missing_comma and missing_comma.group(1).upper() in RULE_TYPES:
+            issues.append(_issue(path, line_no, "ERROR", f"{missing_comma.group(1)} is missing the required ASCII comma after the rule type"))
+            continue
+        # Catch a known rule type followed by whitespace where the required ASCII comma is missing.
+        missing_comma = re.match(r"^([A-Z][A-Z0-9-]*)\\s+([^,].*)$", value)
         if missing_comma and missing_comma.group(1).upper() in RULE_TYPES:
             issues.append(_issue(path, line_no, "ERROR", f"{missing_comma.group(1)} is missing the required ASCII comma after the rule type"))
             continue
