@@ -1,0 +1,1 @@
+# OpenClash Rule Optimizer\n\n以 main 分支 rule-provider/ 为输入，手动触发、每周定时或规则文件变更时运行，并通过 Pull Request 提交。\n\n本地运行：\n\n    python -m pip install PyYAML\n    python scripts/optimize_rules.py --root rule-provider --report reports/rule-optimization.md\n\n安全策略：只去除完全重复项；按明确域名后缀/精确关键词归类；不自动合并 CIDR、不删除父子域名、不更改规则参数。未知归属进入 Other。\n
