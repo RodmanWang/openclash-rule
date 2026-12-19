@@ -72,7 +72,7 @@ def audit_file(path):
             stripped = raw.strip()
             if not stripped or stripped.startswith("#") or stripped.startswith("-"):
                 continue
-            candidate = re.match(r"^([A-Z][A-Z0-9-]*)(?:[,，;；]|\\s+)", stripped)
+            candidate = re.match(r"^([A-Z][A-Z0-9-]*)(?:[,，;；]|\s+)", stripped)
             if candidate and candidate.group(1).upper() in RULE_TYPES:
                 missing_dash.append(line_no)
         if missing_dash:
@@ -108,7 +108,7 @@ def audit_file(path):
 
         value = item.strip()
         # Catch a known rule type followed by whitespace where the required ASCII comma is missing.
-        missing_comma = re.match(r"^([A-Z][A-Z0-9-]*)\\s+([^,].*)$", value)
+        missing_comma = re.match(r"^([A-Z][A-Z0-9-]*)\s+([^,].*)$", value)
         if missing_comma and missing_comma.group(1).upper() in RULE_TYPES:
             issues.append(_issue(path, line_no, "ERROR", f"{missing_comma.group(1)} is missing the required ASCII comma after the rule type"))
             continue
@@ -138,7 +138,7 @@ def audit_file(path):
             continue
 
         if kind == "DOMAIN-KEYWORD" and len(parts) >= 2:
-            if parts[1].endswith(("/", "\\\\")):
+            if parts[1].endswith(("/", "\\")):
                 issues.append(_issue(path, line_no, "ERROR", f"invalid trailing slash or backslash in DOMAIN-KEYWORD value {parts[1]!r}"))
         elif kind in {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD"} and len(parts) >= 2:
             if not _valid_domain(parts[1]):
