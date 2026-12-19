@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install PyYAML
-      - run: python -m py_compile scripts/optimize_rules.py
+      - run: python -m py_compile scripts/optimize_rules.py scripts/audit_rules.py
       - run: python -m unittest discover -s tests -v
 
   optimize:
@@ -61,8 +61,15 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --upgrade pip PyYAML
 
-      - name: Check optimizer syntax
-        run: python -m py_compile optimizer/scripts/optimize_rules.py
+      - name: Check optimizer and audit syntax
+        run: python -m py_compile optimizer/scripts/optimize_rules.py optimizer/scripts/audit_rules.py
+
+      - name: Audit provider rules (report only)
+        continue-on-error: true
+        run: |
+          python optimizer/scripts/audit_rules.py \\
+            --root target/rule-provider \\
+            --report target/reports/rule-audit.md
 
       - name: Organize each provider file in place
         run: |
