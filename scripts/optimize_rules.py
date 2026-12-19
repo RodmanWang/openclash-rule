@@ -116,10 +116,11 @@ def build_plan(path):
   out.extend(groups[cat])
  result="\n".join(out).rstrip()+"\n"
  after=parse(result,path)
- expected=[x for i,x in enumerate(parsed_lines) if re.sub(r"\s+","",x).lower() not in {
-  re.sub(r"\s+","",y).lower() for y in parsed_lines[:i]
- }]
- if after != expected:
+ expected={re.sub(r"\s+","",x).lower() for x in parsed_lines}
+ actual=[re.sub(r"\s+","",x).lower() for x in after]
+ # Category sorting intentionally changes cross-category order. Validate the
+ # rule set instead: every unique source rule must remain, with no extras.
+ if len(actual) != len(expected) or set(actual) != expected:
   raise ValueError(f"{path}: semantic payload validation failed")
  return {"path":str(path),"status":"updated" if result!=original else "unchanged",
          "content":result,"before":len(payload),"duplicates":duplicate,"after":len(after),
