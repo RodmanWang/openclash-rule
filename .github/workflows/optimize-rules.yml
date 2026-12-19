@@ -1,0 +1,68 @@
+name: OpenClash 规则自动整理
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "rule-provider/**/*.yaml"
+      - "rule-provider/**/*.yml"
+      - "scripts/optimize_rules.py"
+      - ".github/workflows/optimize-rules.yml"
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: openclash-rule-optimizer-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip PyYAML
+      - name: Organize all provider files
+        run: python scripts/optimize_rules.py --root rule-provider --report reports/rule-optimization.md
+      - name: Validate YAML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          files = sorted(list(Path("rule-provider").rglob("*.yaml")) + list(Path("rule-provider").rglob("*.yml")))
+          if not files:
+              raise SystemExit("No rule-provider YAML files found")
+          for path in files:
+              data = yaml.safe_load(path.read_text(encoding="utf-8"))
+              if not isinstance(data, dict) or not isinstance(data.get("payload"), list):
+                  raise SystemExit(f"{path}: expected payload list")
+          print(f"Validated {len(files)} provider files")
+          PY
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: automation/openclash-rule-optimizer
+          delete-branch: false
+          commit-message: "chore: organize OpenClash rule providers"
+          title: "chore: 自动整理 OpenClash 规则分类"
+          body: |
+            ## 本次自动整理
+            - 扫描 rule-provider 下全部 YAML 规则集
+            - 按明确识别的厂商/服务归类，例如 Google
+            - 仅删除完全重复的规则
+            - 保留分类内规则顺序、参数和原始分流语义
+            - 附带 reports/rule-optimization.md 优化报告
+
+            ## 安全边界
+            严禁跨文件迁移规则。每个 provider 文件是独立整理单元。\n            不自动合并 CIDR、不删除父子域名、不推断或更改策略组。
+            无法确认归属的规则保留在 Other，供人工复核。
