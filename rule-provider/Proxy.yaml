@@ -6,13 +6,14 @@ payload:
   - DOMAIN-SUFFIX,adblockplus.org
   - DOMAIN-SUFFIX,fanboy.co.nz
   - DOMAIN-SUFFIX,lanik.us
-# > Adguard
+# > AdGuard
   - DOMAIN-SUFFIX,adguard.info
-  - DOMAIN-SUFFIX,adguard-vpn.com
-  - DOMAIN-SUFFIX,adguard-vpn.info
   - DOMAIN-SUFFIX,adguard.com
   - DOMAIN-SUFFIX,adguard.org
   - DOMAIN-SUFFIX,agrd.io
+# > Adguard
+  - DOMAIN-SUFFIX,adguard-vpn.com
+  - DOMAIN-SUFFIX,adguard-vpn.info
   - DOMAIN-SUFFIX,adguardaccount.com
   - DOMAIN-SUFFIX,adguardcdn.com
   - DOMAIN-SUFFIX,adguardcdn.net
@@ -21,6 +22,8 @@ payload:
   - DOMAIN-SUFFIX,adobe.io
   - DOMAIN-SUFFIX,adobe.net
   - DOMAIN-SUFFIX,adobedc.net
+# > Advertising
+  - DOMAIN-SUFFIX,doubleclick.net
 # > Akamai
   - DOMAIN-SUFFIX,akamai.net
   - DOMAIN-SUFFIX,akamaihd.net
@@ -37,6 +40,7 @@ payload:
   - IP-CIDR6,2600:1417:e800::/48,no-resolve
   - IP-CIDR6,2600:1417:4400::/48,no-resolve
   - IP-CIDR6,2600:1406:5e00::/48,no-resolve
+  - DOMAIN-SUFFIX,spoprod-a.akamaihd.net
 # > Amazon
   - DOMAIN-KEYWORD,amazon.co
   - DOMAIN-SUFFIX,amazonaws.com
@@ -79,6 +83,7 @@ payload:
   - IP-CIDR6,2600:9000:201d::/48,no-resolve
   - IP-CIDR6,2600:9000:2135::/48,no-resolve
   - IP-CIDR6,2600:9000:2670::/48,no-resolve
+  - DOMAIN-SUFFIX,cloudfront.net
 # > Android
   - DOMAIN-SUFFIX,apkpure.com
   - DOMAIN-SUFFIX,apk-dl.com
@@ -152,17 +157,11 @@ payload:
   - DOMAIN-SUFFIX,btdig.com
   - DOMAIN-SUFFIX,proxyrarbg.org
   - DOMAIN-SUFFIX,rarbgmirror.com
-  - DOMAIN-SUFFIX,rarbgprx.org
   - DOMAIN-SUFFIX,torrentbay.net
   - DOMAIN-SUFFIX,unblockit.mov
   - DOMAIN-SUFFIX,unblockit.vegas
   - DOMAIN-SUFFIX,1337x.to
   - DOMAIN,bt.26512.com
-# > Chrome Extensions
-  - DOMAIN-SUFFIX,greasyfork.org
-  - DOMAIN-SUFFIX,crx4chrome.com
-  - DOMAIN-SUFFIX,tampermonkey.net
-  - DOMAIN-SUFFIX,ieability.com
 # > CDN
   - DOMAIN-SUFFIX,cdn.annnibb.me
   - DOMAIN-SUFFIX,cdn.iframe.ly
@@ -175,13 +174,26 @@ payload:
   - DOMAIN-SUFFIX,githack.com
   - DOMAIN-SUFFIX,cartocdn.com
   - DOMAIN-SUFFIX,perfops.net
+# > Certificate
+  - DOMAIN-SUFFIX,rapidssl.com
+  - DOMAIN-SUFFIX,lencr.org
+  - DOMAIN-SUFFIX,letsencrypt.org
+  - DOMAIN-SUFFIX,sectigo.com
+# > Chrome Extensions
+  - DOMAIN-SUFFIX,greasyfork.org
+  - DOMAIN-SUFFIX,crx4chrome.com
+  - DOMAIN-SUFFIX,tampermonkey.net
+  - DOMAIN-SUFFIX,ieability.com
+# > Cloudflare
+  - DOMAIN-SUFFIX,cloudflare.com
+  - DOMAIN-SUFFIX,cloudflare-dns.com
 # > Clubhouse
   - DOMAIN-SUFFIX,clubhouseapi.com
   - DOMAIN-SUFFIX,joinclubhouse.com
+# > Code
+  - DOMAIN-SUFFIX,gitea.com
 # > Coudflare
-  - DOMAIN-SUFFIX,cloudflare.com
   - DOMAIN-SUFFIX,cloudflarestream.com
-  - DOMAIN-SUFFIX,cloudfront.net
   - DOMAIN-SUFFIX,workers.dev
   - DOMAIN-SUFFIX,pages.dev
   - DOMAIN-SUFFIX,imagedelivery.net
@@ -207,10 +219,6 @@ payload:
   - IP-CIDR6,2405:8100::/32,no-resolve
   - IP-CIDR6,2a06:98c0::/29,no-resolve
   - IP-CIDR6,2c0f:f248::/32,no-resolve
-# > Code
-  - DOMAIN-SUFFIX,gitea.com
-# > Domain Registrar
-  - DOMAIN-SUFFIX,godaddy.com
 # > Dandanzan
   - DOMAIN-SUFFIX,88zy.site
   - DOMAIN-SUFFIX,baobuzz.com
@@ -239,8 +247,23 @@ payload:
   - DOMAIN-SUFFIX,stackoverflow.com
   - DOMAIN-SUFFIX,dockerstatic.com
   - DOMAIN-SUFFIX,redditstatic.com
+# > DigiCert
+  - DOMAIN,cacerts.digicert.com
+  - DOMAIN,crl3.digicert.com
+  - DOMAIN,crl4.digicert.com
+  - DOMAIN,ocsp.digicert.com
+  - DOMAIN,ocsp.entrust.net
+# > Discord
+  - DOMAIN-SUFFIX,discord.co
+  - DOMAIN-SUFFIX,discord.com
+  - DOMAIN-SUFFIX,discord.gg
+  - DOMAIN-SUFFIX,discord.media
+  - DOMAIN-SUFFIX,discordapp.com
+  - DOMAIN-SUFFIX,discordapp.net
+# > Disqus
+  - DOMAIN-SUFFIX,disqus.com
+  - DOMAIN-SUFFIX,disquscdn.com
 # > DNS
-  - DOMAIN-SUFFIX,cloudflare-dns.com
   - DOMAIN-SUFFIX,xns.one
   - DOMAIN-SUFFIX,xns.rodeo
   - DOMAIN-SUFFIX,nxns.link
@@ -294,29 +317,15 @@ payload:
   - IP-CIDR6,2a02:6b8:0:1::feed:ff/128,no-resolve
   - IP-CIDR6,2a10:50c0::1:ff/128,no-resolve
   - IP-CIDR6,2a10:50c0::2:ff/128,no-resolve
-# > DigiCert
-  - DOMAIN,cacerts.digicert.com
-  - DOMAIN,crl3.digicert.com
-  - DOMAIN,crl4.digicert.com
-  - DOMAIN,ocsp.digicert.com
-  - DOMAIN,ocsp.entrust.net
-# > Discord
-  - DOMAIN-SUFFIX,discord.co
-  - DOMAIN-SUFFIX,discord.com
-  - DOMAIN-SUFFIX,discord.gg
-  - DOMAIN-SUFFIX,discord.media
-  - DOMAIN-SUFFIX,discordapp.com
-  - DOMAIN-SUFFIX,discordapp.net
-# > Disqus
-  - DOMAIN-SUFFIX,disqus.com
-  - DOMAIN-SUFFIX,disquscdn.com
-# > Dubox
-  - DOMAIN-SUFFIX,dubox.com
-  - DOMAIN-SUFFIX,duboxcdn.com
+# > Domain Registrar
+  - DOMAIN-SUFFIX,godaddy.com
 # > Dropbox
   - DOMAIN-SUFFIX,dropbox.com
   - DOMAIN-SUFFIX,dropboxapi.com
   - DOMAIN-SUFFIX,dropboxusercontent.com
+# > Dubox
+  - DOMAIN-SUFFIX,dubox.com
+  - DOMAIN-SUFFIX,duboxcdn.com
 # > Edgecast
   - DOMAIN-SUFFIX,digitalcertvalidation.com
   - DOMAIN-SUFFIX,edgecastcdn.net
@@ -324,20 +333,14 @@ payload:
 # > Exception
   - DOMAIN-SUFFIX,wheel-size.cn
   - DOMAIN-SUFFIX,chalungu.cn
-# > Fastly
-  - IP-CIDR6,2a04:4e42:8c::/48,no-resolve
 # > Facebook
   - DOMAIN-KEYWORD,.facebook.
   - DOMAIN-SUFFIX,facebookmail.com
-  - DOMAIN-SUFFIX,cdninstagram.com
-  - DOMAIN-SUFFIX,fb.com
   - DOMAIN-SUFFIX,fb.me
   - DOMAIN-SUFFIX,fbaddins.com
-  - DOMAIN-SUFFIX,fbcdn.net
   - DOMAIN-SUFFIX,fbsbx.com
   - DOMAIN-SUFFIX,fbworkmail.com
   - DOMAIN-SUFFIX,m.me
-  - DOMAIN-SUFFIX,messenger.com
   - DOMAIN-SUFFIX,oculus.com
   - DOMAIN-SUFFIX,oculuscdn.com
   - DOMAIN-SUFFIX,rocksdb.org
@@ -361,16 +364,13 @@ payload:
   - IP-CIDR6,2404:6800::/32,no-resolve
   - IP-CIDR6,2404:6800:4008::/48,no-resolve
   - IP-CIDR6,2a03:2880::/32,no-resolve
+# > Fastly
+  - IP-CIDR6,2a04:4e42:8c::/48,no-resolve
 # > GenRocket
   - DOMAIN-SUFFIX,helplook.net
   - DOMAIN-SUFFIX,partnersales.net
   - DOMAIN-SUFFIX,partnershare.net
   - DOMAIN-SUFFIX,partnershare.com
-# > Certificate
-  - DOMAIN-SUFFIX,rapidssl.com
-  - DOMAIN-SUFFIX,lencr.org
-  - DOMAIN-SUFFIX,letsencrypt.org
-  - DOMAIN-SUFFIX,sectigo.com
 # > Github
   - DOMAIN-SUFFIX,github.com
   - DOMAIN-SUFFIX,github.io
@@ -472,7 +472,6 @@ payload:
   - DOMAIN-SUFFIX,yt3.ggpht.com
   - DOMAIN-SUFFIX,ytimg.com
   - DOMAIN-SUFFIX,typechrome.com
-  - DOMAIN-SUFFIX,doubleclick.net
   - IP-CIDR,34.116.0.0/14,no-resolve
   - IP-CIDR,35.190.0.0/16,no-resolve
   - IP-CIDR,35.192.96.0/20,no-resolve
@@ -513,6 +512,10 @@ payload:
   - IP-CIDR,203.208.32.0/19,no-resolve
   - IP-CIDR6,2401:3800::/32,no-resolve
   - IP-CIDR6,2401:fa00:40::/43,no-resolve
+# > Instagram
+  - DOMAIN-SUFFIX,instagr.am
+# > Intel
+  - DOMAIN-SUFFIX,intel.com
 # > IP Query
   - DOMAIN-SUFFIX,skk.moe
   - DOMAIN-SUFFIX,ttt.sh
@@ -529,13 +532,19 @@ payload:
   - DOMAIN-SUFFIX,goodnotescloud.com
   - DOMAIN-SUFFIX,ml-goodnotes.com
   - DOMAIN-SUFFIX,goodnotes-devops.com
-# > Instagram
-  - DOMAIN-SUFFIX,instagram.com
-  - DOMAIN-SUFFIX,instagr.am
-# >Intel
-  - DOMAIN-SUFFIX,intel.com
 # > Jomashop
   - DOMAIN-SUFFIX,jomashop.prismic.io
+# > Kakao Talk
+  - DOMAIN-SUFFIX,kakao.com
+  - DOMAIN-SUFFIX,kakao.co.kr
+  - DOMAIN-SUFFIX,kakaocorp.com
+  - DOMAIN-SUFFIX,kakaocdn.net
+  - IP-CIDR,1.201.0.0/24,no-resolve
+  - IP-CIDR,27.0.236.0/22,no-resolve
+  - IP-CIDR,103.246.56.0/22,no-resolve
+  - IP-CIDR,103.27.148.0/22,no-resolve
+  - IP-CIDR,110.76.140.0/22,no-resolve
+  - IP-CIDR,113.61.104.0/22,no-resolve
 # > Kaspersky
   - DOMAIN-SUFFIX,83.ucp-ntfy.kaspersky-labs.com
   - DOMAIN-SUFFIX,click.kaspersky.com
@@ -560,17 +569,6 @@ payload:
   - IP-CIDR,82.202.185.0/24,no-resolve
   - IP-CIDR,185.201.0.0/24,no-resolve
   - IP-CIDR,185.201.2.0/24,no-resolve
-# > Kakao Talk
-  - DOMAIN-SUFFIX,kakao.com
-  - DOMAIN-SUFFIX,kakao.co.kr
-  - DOMAIN-SUFFIX,kakaocorp.com
-  - DOMAIN-SUFFIX,kakaocdn.net
-  - IP-CIDR,1.201.0.0/24,no-resolve
-  - IP-CIDR,27.0.236.0/22,no-resolve
-  - IP-CIDR,103.246.56.0/22,no-resolve
-  - IP-CIDR,103.27.148.0/22,no-resolve
-  - IP-CIDR,110.76.140.0/22,no-resolve
-  - IP-CIDR,113.61.104.0/22,no-resolve
 # > Ladonet
   - DOMAIN-SUFFIX,ladonet.com
   - IP-CIDR,185.248.196.0/22,no-resolve
@@ -609,6 +607,28 @@ payload:
   - DOMAIN,uc.chatra-usercontent.com
   - DOMAIN-SUFFIX,malwarebytes.com
   - DOMAIN-SUFFIX,chatra.io
+# > Media
+  - DOMAIN-SUFFIX,cnlang.org
+  - DOMAIN-SUFFIX,imdb.com
+  - DOMAIN-SUFFIX,imbd.com
+  - DOMAIN-SUFFIX,themoviedb.org
+  - DOMAIN-SUFFIX,thetvdb.com
+  - DOMAIN-SUFFIX,tmdb.org
+  - DOMAIN-SUFFIX,emby.media
+  - DOMAIN-SUFFIX,tvtime.com
+  - DOMAIN-SUFFIX,imdbws.com
+  - DOMAIN-SUFFIX,rapidapi.com
+  - DOMAIN-SUFFIX,media-imdb.com
+  - DOMAIN-SUFFIX,ofdb.de
+  - DOMAIN-SUFFIX,fanart.tv
+  - DOMAIN-SUFFIX,tvmaze.com
+# > Meta
+  - DOMAIN-SUFFIX,cdninstagram.com
+  - DOMAIN-SUFFIX,fb.com
+  - DOMAIN-SUFFIX,fbcdn.net
+  - DOMAIN-SUFFIX,messenger.com
+  - DOMAIN-SUFFIX,instagram.com
+  - DOMAIN-KEYWORD,whatsapp.
 # > Microsoft
   - DOMAIN-SUFFIX,skype.com
   - DOMAIN-SUFFIX,cdn.odc.officeapps.live.com
@@ -642,21 +662,13 @@ payload:
   - IP-CIDR,103.46.230.0/24,no-resolve
   - IP-CIDR6,2620:1ec:46::/48,no-resolve
   - IP-CIDR6,a04:fa87:fffe::/48,no-resolve
-# > Media
-  - DOMAIN-SUFFIX,cnlang.org
-  - DOMAIN-SUFFIX,imdb.com
-  - DOMAIN-SUFFIX,imbd.com
-  - DOMAIN-SUFFIX,themoviedb.org
-  - DOMAIN-SUFFIX,thetvdb.com
-  - DOMAIN-SUFFIX,tmdb.org
-  - DOMAIN-SUFFIX,emby.media
-  - DOMAIN-SUFFIX,tvtime.com
-  - DOMAIN-SUFFIX,imdbws.com
-  - DOMAIN-SUFFIX,rapidapi.com
-  - DOMAIN-SUFFIX,media-imdb.com
-  - DOMAIN-SUFFIX,ofdb.de
-  - DOMAIN-SUFFIX,fanart.tv
-  - DOMAIN-SUFFIX,tvmaze.com
+  - DOMAIN-KEYWORD,onedrive
+  - DOMAIN-SUFFIX,onedrive.com
+  - DOMAIN-SUFFIX,onedrive.live.com
+  - DOMAIN-SUFFIX,photos.live.com
+  - DOMAIN-SUFFIX,skydrive.wns.windows.com
+  - DOMAIN-SUFFIX,storage.live.com
+  - DOMAIN,emeditor.blob.core.windows.net
 # > NTP
   - DOMAIN-SUFFIX,ntppool.org
   - DOMAIN-SUFFIX,pool.ntp.org
@@ -687,16 +699,9 @@ payload:
   - IP-CIDR,128.242.245.0/24,no-resolve
 # > OneDrive
   - DOMAIN-KEYWORD,1drv
-  - DOMAIN-KEYWORD,onedrive
   - DOMAIN-KEYWORD,skydrive
   - DOMAIN-SUFFIX,livefilestore.com
   - DOMAIN-SUFFIX,oneclient.sfx.ms
-  - DOMAIN-SUFFIX,onedrive.com
-  - DOMAIN-SUFFIX,onedrive.live.com
-  - DOMAIN-SUFFIX,photos.live.com
-  - DOMAIN-SUFFIX,skydrive.wns.windows.com
-  - DOMAIN-SUFFIX,spoprod-a.akamaihd.net
-  - DOMAIN-SUFFIX,storage.live.com
   - DOMAIN-SUFFIX,storage.msn.com
 # > PayPal
   - DOMAIN-SUFFIX,paypal.com
@@ -709,14 +714,20 @@ payload:
 # > Pixiv
   - DOMAIN-SUFFIX,pixiv.net
   - DOMAIN-SUFFIX,pximg.net
-# > PotPlayer
-  - DOMAIN-SUFFIX,daum.net
-  - DOMAIN-SUFFIX,daumcdn.net
 # > Potato Chat
   - IP-CIDR,13.251.24.157/24,no-resolve
   - IP-CIDR,13.251.41.203/24,no-resolve
   - IP-CIDR,17.252.156.147/24,no-resolve
   - IP-CIDR,17.252.157.26/24,no-resolve
+# > PotPlayer
+  - DOMAIN-SUFFIX,daum.net
+  - DOMAIN-SUFFIX,daumcdn.net
+# > Razer
+  - DOMAIN-SUFFIX,razerapi.com
+  - DOMAIN-SUFFIX,razerofficial.com
+  - DOMAIN-SUFFIX,razersynapse.com
+  - DOMAIN-SUFFIX,razerzone.com
+  - DOMAIN-SUFFIX,ec.razer.com
 # > Reddit
   - DOMAIN-SUFFIX,redd.it
   - DOMAIN-SUFFIX,redditmedia.com
@@ -724,12 +735,6 @@ payload:
   - DOMAIN-SUFFIX,riotcdn.net
   - DOMAIN-SUFFIX,wr.pvp.net
   - DOMAIN-SUFFIX,riotgames.com
-# > Razer
-  - DOMAIN-SUFFIX,razerapi.com
-  - DOMAIN-SUFFIX,razerofficial.com
-  - DOMAIN-SUFFIX,razersynapse.com
-  - DOMAIN-SUFFIX,razerzone.com
-  - DOMAIN-SUFFIX,ec.razer.com
 # > SamSung
   - DOMAIN-SUFFIX,sbixby.com
   - DOMAIN-SUFFIX,samsungsds.com
@@ -740,35 +745,6 @@ payload:
   - DOMAIN-SUFFIX,v3.account.samsung.com
   - DOMAIN-SUFFIX,samsungcloudsolution.net
   - DOMAIN-SUFFIX,samsungcloudsolution.ne
-# > SoftLayer
-  - IP-CIDR,74.86.0.0/16,no-resolve
-  - IP-CIDR,75.126.0.0/16,no-resolve
-  - IP-CIDR,174.37.0.0/16,no-resolve
-  - IP-CIDR,208.43.0.0/16,no-resolve
-# > Sports
-  - DOMAIN-KEYWORD,zhiboche.
-  - DOMAIN-KEYWORD,zhiboche8.
-  - DOMAIN-SUFFIX,956.tv
-  - DOMAIN-SUFFIX,ozb001.com
-# > Spark
-  - DOMAIN-SUFFIX,amplitude.com
-  - DOMAIN-SUFFIX,smartmailcloud.com
-  - DOMAIN-SUFFIX,hockeyapp.net
-  - DOMAIN-SUFFIX,readdle.com
-# > Subtitle
-  - DOMAIN-SUFFIX,zmk.pw
-  - DOMAIN-SUFFIX,zimuku.org
-  - DOMAIN-SUFFIX,zimuzimu.net
-  - DOMAIN-SUFFIX,zimuku.vip
-  - DOMAIN-SUFFIX,zmk.lol
-  - DOMAIN-SUFFIX,srtku.com
-# > Synology
-  - DOMAIN-SUFFIX,synology.com
-  - DOMAIN-SUFFIX,gofile.me
-  - DOMAIN-SUFFIX,docker.io
-  - DOMAIN,update.nai.com
-  - DOMAIN,database.clamav.net
-  - DOMAIN,global.synologydownload.com
 # > SoftDown
   - DOMAIN-SUFFIX,7-zip.org
   - DOMAIN-SUFFIX,caddyserver.com
@@ -783,7 +759,6 @@ payload:
   - DOMAIN-SUFFIX,mrgreekroad.com
   - DOMAIN-SUFFIX,yadro.ru
   - DOMAIN-SUFFIX,mastercodepink.com
-  - DOMAIN,emeditor.blob.core.windows.net
   - DOMAIN,edge.avangate.net
   - DOMAIN-SUFFIX,faststonesoft.net
   - DOMAIN-SUFFIX,stardock.com
@@ -794,6 +769,11 @@ payload:
   - DOMAIN-SUFFIX,bali6nora.com
   - DOMAIN-SUFFIX,stardock.net
   - DOMAIN-SUFFIX,pendo.io
+# > SoftLayer
+  - IP-CIDR,74.86.0.0/16,no-resolve
+  - IP-CIDR,75.126.0.0/16,no-resolve
+  - IP-CIDR,174.37.0.0/16,no-resolve
+  - IP-CIDR,208.43.0.0/16,no-resolve
 # > Sony
   - DOMAIN-SUFFIX,sony.tv
   - DOMAIN-SUFFIX,ndmdhs.com
@@ -802,6 +782,30 @@ payload:
   - DOMAIN-SUFFIX,sonyentertainmentnetwork.com
   - DOMAIN-SUFFIX,worldpay.com
   - DOMAIN-SUFFIX,sonymobile.com
+# > Spark
+  - DOMAIN-SUFFIX,amplitude.com
+  - DOMAIN-SUFFIX,smartmailcloud.com
+  - DOMAIN-SUFFIX,hockeyapp.net
+  - DOMAIN-SUFFIX,readdle.com
+# > Sports
+  - DOMAIN-KEYWORD,zhiboche.
+  - DOMAIN-KEYWORD,zhiboche8.
+  - DOMAIN-SUFFIX,956.tv
+  - DOMAIN-SUFFIX,ozb001.com
+# > Subtitle
+  - DOMAIN-SUFFIX,zmk.pw
+  - DOMAIN-SUFFIX,zimuku.org
+  - DOMAIN-SUFFIX,zimuzimu.net
+  - DOMAIN-SUFFIX,zimuku.vip
+  - DOMAIN-SUFFIX,zmk.lol
+  - DOMAIN-SUFFIX,srtku.com
+# > Synology
+  - DOMAIN-SUFFIX,synology.com
+  - DOMAIN-SUFFIX,gofile.me
+  - DOMAIN-SUFFIX,docker.io
+  - DOMAIN,update.nai.com
+  - DOMAIN,database.clamav.net
+  - DOMAIN,global.synologydownload.com
 # > TapTa
   - DOMAIN-SUFFIX,tatacommunications.com
   - IP-CIDR,180.87.0.0/17,no-resolve
@@ -850,6 +854,13 @@ payload:
 # > V2EX
   - DOMAIN-KEYWORD,v2ex.
   - DOMAIN-SUFFIX,bv2ex.com
+# > Vmware
+  - DOMAIN-SUFFIX,vmware.com
+  - DOMAIN-SUFFIX,vmware.tt.omtrdc.net
+  - DOMAIN-SUFFIX,cdnapisec.kaltura.com
+  - DOMAIN-SUFFIX,schema.milestoneinternet.com
+# > VPN
+  - DOMAIN-SUFFIX,wireguard.com
 # > VPS
   - DOMAIN-SUFFIX,friendhosting.net
   - DOMAIN-SUFFIX,losangelesvps.com
@@ -869,15 +880,7 @@ payload:
   - DOMAIN-SUFFIX,bandwagonhost.net
   - DOMAIN-SUFFIX, bwhstats.com
   - IP-CIDR,91.90.193.0/24,no-resolve
-# > VPN
-  - DOMAIN-SUFFIX,wireguard.com
-# > Vmware
-  - DOMAIN-SUFFIX,vmware.com
-  - DOMAIN-SUFFIX,vmware.tt.omtrdc.net
-  - DOMAIN-SUFFIX,cdnapisec.kaltura.com
-  - DOMAIN-SUFFIX,schema.milestoneinternet.com
 # > Whatsapp
-  - DOMAIN-KEYWORD,whatsapp.
   - IP-CIDR,34.224.0.0/12,no-resolve
   - IP-CIDR,50.22.198.204/30,no-resolve
   - IP-CIDR,54.242.0.0/15,no-resolve
