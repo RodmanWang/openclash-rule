@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Conservative OpenClash rule-provider organizer."""
+"""Conservative OpenClash rule organizer. Every provider file is an isolated unit."""
 import argparse, re, sys
 from collections import defaultdict
 from pathlib import Path
@@ -7,7 +7,7 @@ import yaml
 
 HEADER = re.compile(r"^\s*#\s*>\s*(.*?)\s*$")
 ITEM = re.compile(r"^\s*-\s*(.+?)\s*$")
-KINDS = {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","DOMAIN-WILDCARD","IP-CIDR","IP-CIDR6","IP-ASN","GEOIP","GEOSITE","PROCESS-NAME","PROCESS-PATH","PROCESS-PATH-REGEX","SRC-IP-CIDR","SRC-PORT","DST-PORT","NETWORK","RULE-SET","MATCH","AND","OR","NOT"}
+KINDS = {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","DOMAIN-WILDCARD","IP-CIDR","IP-CIDR6","IP-ASN","GEOIP","GEOSITE","PROCESS-NAME","PROCESS-PATH","PROCESS-PATH-REGEX","SRC-IP-CIDR","SRC-PORT","SRC-PORT-RANGE","DST-PORT","DST-PORT-RANGE","NETWORK","RULE-SET","MATCH","AND","OR","NOT"}
 SUFFIXES = {
 "Google":"google.com googleapis.com googleusercontent.com gstatic.com googlevideo.com ggpht.com 1e100.net youtube.com youtu.be ytimg.com youtube-nocookie.com android.com androidify.com ampproject.org chromium.org chrome.com blogger.com blogspot.com googledrive.com googlecloud.com withgoogle.com",
 "Microsoft":"microsoft.com microsoftonline.com microsoftonline-p.com live.com outlook.com office.com office.net office365.com windows.com windows.net windowsupdate.com azure.com azureedge.net sharepoint.com onedrive.com skype.com xbox.com visualstudio.com",
@@ -34,7 +34,7 @@ KEYWORDS={"google":"Google","youtube":"Google","gmail":"Google","googleapis":"Go
 
 def unquote(s):
  s=s.strip()
- return s[1:-1] if len(s)>1 and s[0]==s[-1] and s[0] in "'\"" else s
+ return s[1:-1] if len(s)>1 and s[0]==s[-1] and s[0] in "'\\"" else s
 
 def category(body, previous):
  fields=[x.strip() for x in body.split(",")]
@@ -54,7 +54,8 @@ def parse(text,path):
  return data["payload"]
 
 def optimize(path):
- original=path.read_text(encoding="utf-8-sig"); parse(original,path); lines=original.splitlines()
+ # Isolation invariant: all state below is created inside this call for this one file.
+ original=path.read_text(encoding="utf-8-sig"); payload=parse(original,path); lines=original.splitlines()
  start=next((i for i,l in enumerate(lines) if re.match(r"^\s*payload\s*:",l)),None)
  if start is None: return {"path":str(path),"status":"skipped"}
  groups=defaultdict(list); seen=set(); previous=""; duplicate=0; count=0; tail=[]
@@ -75,10 +76,10 @@ def optimize(path):
  for cat in cats: out.append("# > "+cat); out.extend(groups[cat])
  out.extend(tail); result="\n".join(out).rstrip()+"\n"
  after=parse(result,path)
- if len(after)!=count-duplicate: raise ValueError(f"{path}: payload count validation failed")
+ if len(after)!=len(payload)-duplicate: raise ValueError(f"{path}: payload count validation failed")
  changed=result!=original
  if changed: path.write_text(result,encoding="utf-8",newline="\n")
- return {"path":str(path),"status":"updated" if changed else "unchanged","before":count,"duplicates":duplicate,"after":len(after),"unclassified":len(groups.get("Other",[])),"categories":cats}
+ return {"path":str(path),"status":"updated" if changed else "unchanged","before":len(payload),"duplicates":duplicate,"after":len(after),"unclassified":len(groups.get("Other",[])),"categories":cats}
 
 def main():
  p=argparse.ArgumentParser(); p.add_argument("--root",default="rule-provider"); p.add_argument("--report",default="reports/rule-optimization.md"); a=p.parse_args()
@@ -90,9 +91,9 @@ def main():
  for f in files:
   try: results.append(optimize(f))
   except Exception as e: print("ERROR:",e,file=sys.stderr); return 1
- report=["# OpenClash 规则整理报告","",f"- 扫描文件：{len(results)}",f"- 更新文件：{sum(x['status']=='updated' for x in results)}",f"- 去重数量：{sum(x.get('duplicates',0) for x in results)}","","| 文件 | 状态 | 整理前 | 去重 | 整理后 | 未分类 |","|---|---:|---:|---:|---:|---:|"]
+ report=["# OpenClash 规则整理报告","",f"- 扫描文件：{len(results)}",f"- 更新文件：{sum(x['status']=='updated' for x in results)}",f"- 去重数量：{sum(x.get('duplicates',0) for x in results)}","","## 文件隔离原则","","- 每个 YAML 文件独立处理，分类状态、去重集合和计数均不跨文件共享。","- 绝不在文件之间移动、复制、合并或拆分规则；每条规则只可能留在原文件。","","| 文件 | 状态 | 整理前 | 去重 | 整理后 | 未分类 |","|---|---:|---:|---:|---:|---:|"]
  for x in results: report.append(f"| {x['path']} | {x['status']} | {x.get('before',0)} | {x.get('duplicates',0)} | {x.get('after',0)} | {x.get('unclassified',0)} |")
- report += ["","## 安全边界","","- 明确域名后缀或精确关键词归类；不确定归属保留在 Other。","- 保留分类内规则顺序；不合并 CIDR、不删除父子域名、不更改策略参数。","- YAML 解析及 payload 数量校验通过后才写回。","","## 分类详情",""]
+ report += ["","## 其他安全边界","","- 厂商/服务分类仅在当前文件内调整；不确定归属保留在原分类或 Other。","- 保留分类内规则顺序；不合并 CIDR、不删除父子域名、不更改策略参数。","- YAML 解析及每个文件 payload 数量校验通过后才写回。","","## 分类详情",""]
  for x in results:
   if x.get("categories"): report += [f"### {x['path']}",", ".join(x["categories"]),""] 
  rp=Path(a.report); rp.parent.mkdir(parents=True,exist_ok=True); rp.write_text("\n".join(report).rstrip()+"\n",encoding="utf-8"); print("\n".join(report)); return 0
