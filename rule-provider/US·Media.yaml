@@ -1,4 +1,25 @@
 payload:
+# > Akamai
+  - DOMAIN,avodmp4s3ww-a.akamaihd.net
+# > Amazon
+  - DOMAIN-SUFFIX,atv-ext.amazon.com
+  - DOMAIN-SUFFIX,atv-ext-eu.amazon.com
+  - DOMAIN-SUFFIX,atv-ext-fe.amazon.com
+  - DOMAIN-SUFFIX,atv-ps.amazon.com
+  - DOMAIN-SUFFIX,atv-ps-eu.amazon.co.uk
+  - DOMAIN-SUFFIX,atv-ps-eu.amazon.com
+  - DOMAIN-SUFFIX,atv-ps-fe.amazon.com
+  - DOMAIN-SUFFIX,fls-na.amazon.com
+  - DOMAIN-SUFFIX,video.a2z.com
+  - DOMAIN,d1v5ir2lpwr8os.cloudfront.net
+  - DOMAIN,d1y002tclu9djj.cloudfront.net
+  - DOMAIN,d22qjgkvxw22r6.cloudfront.net
+  - DOMAIN,d25xi40x97liuc.cloudfront.net
+  - DOMAIN,dmqdd6hw24ucf.cloudfront.net
+  - DOMAIN,d27xxe7juh1us6.cloudfront.net
+  - DOMAIN,dualstack.pefs-alb-266603904.eu-west-1.elb.amazonaws.com
+  - DOMAIN,execute-api.ap-southeast-1.amazonaws.com
+  - DOMAIN,dai3fd1oh325y.cloudfront.net
 # > Amazon Prime Video
   - DOMAIN-KEYWORD,avoddashs
   - DOMAIN-SUFFIX,aiv-cdn.net
@@ -7,15 +28,7 @@ payload:
   - DOMAIN-SUFFIX,amazonvideo.cc
   - DOMAIN-SUFFIX,amazonvideo.com
   - DOMAIN-SUFFIX,amazonvideodirect.cc
-  - DOMAIN-SUFFIX,atv-ext.amazon.com
-  - DOMAIN-SUFFIX,atv-ext-eu.amazon.com
-  - DOMAIN-SUFFIX,atv-ext-fe.amazon.com
-  - DOMAIN-SUFFIX,atv-ps.amazon.com
-  - DOMAIN-SUFFIX,atv-ps-eu.amazon.co.uk
-  - DOMAIN-SUFFIX,atv-ps-eu.amazon.com
   - DOMAIN-SUFFIX,atv-ps-fe.amazon.co.jp
-  - DOMAIN-SUFFIX,atv-ps-fe.amazon.com
-  - DOMAIN-SUFFIX,fls-na.amazon.com
   - DOMAIN-SUFFIX,media-amazon.com
   - DOMAIN-SUFFIX,primevideo.cc
   - DOMAIN-SUFFIX,primevideo.com
@@ -24,15 +37,6 @@ payload:
   - DOMAIN-SUFFIX,primevideo.org
   - DOMAIN-SUFFIX,primevideo.tv
   - DOMAIN-SUFFIX,pv-cdn.net
-  - DOMAIN-SUFFIX,video.a2z.com
-  - DOMAIN,avodmp4s3ww-a.akamaihd.net
-  - DOMAIN,d1v5ir2lpwr8os.cloudfront.net
-  - DOMAIN,d1y002tclu9djj.cloudfront.net
-  - DOMAIN,d22qjgkvxw22r6.cloudfront.net
-  - DOMAIN,d25xi40x97liuc.cloudfront.net
-  - DOMAIN,dmqdd6hw24ucf.cloudfront.net
-  - DOMAIN,d27xxe7juh1us6.cloudfront.net
-  - DOMAIN,dualstack.pefs-alb-266603904.eu-west-1.elb.amazonaws.com
 # > Disney+
   - PROCESS-NAME,com.disney.disneyplus
   - DOMAIN-SUFFIX,bam.nr-date.net
@@ -54,8 +58,6 @@ payload:
   - DOMAIN-SUFFIX,hbomax.com
   - DOMAIN-SUFFIX,hbomaxcdn.com
   - DOMAIN-SUFFIX,hbonow.com
-  - DOMAIN-SUFFIX,hbomax.com
-  - DOMAIN,execute-api.ap-southeast-1.amazonaws.com
   - DOMAIN-KEYWORD,hbogoasia
   - DOMAIN-SUFFIX,hboasia.com
   - DOMAIN-SUFFIX,hbogo.co.th
@@ -66,7 +68,6 @@ payload:
   - DOMAIN-SUFFIX,hbogoasia.ph
   - DOMAIN,hbolb.onwardsmg.com
   - DOMAIN,hbounify-prod.evergent.com
-  - DOMAIN,dai3fd1oh325y.cloudfront.net
 # > Hulu
   - DOMAIN-SUFFIX,hulu.com
   - DOMAIN-SUFFIX,hulu.hb.omtrdc.net
@@ -85,6 +86,9 @@ payload:
   - IP-CIDR,199.200.48.0/22,no-resolve
   - IP-CIDR,208.91.156.0/22,no-resolve
   - IP-CIDR6,2620:100:3000::/40,no-resolve
+# > Pandora
+  - PROCESS-NAME,com.pandora.android
+  - DOMAIN-SUFFIX,pandora.com
 # > Spotify
   - PROCESS-NAME,com.spotify.music
   - DOMAIN-SUFFIX,pscdn.co
@@ -99,9 +103,6 @@ payload:
   - DOMAIN-SUFFIX,spotifynewsroom.jp
   - DOMAIN-SUFFIX,spotilocal.com
   - DOMAIN-SUFFIX,tospotify.com
-# > Pandora
-  - PROCESS-NAME,com.pandora.android
-  - DOMAIN-SUFFIX,pandora.com
 # > TikTok
   - DOMAIN-KEYWORD,tiktokcdn-
   - DOMAIN-SUFFIX,bytedapm.com

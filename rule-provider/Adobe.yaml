@@ -15,7 +15,6 @@ payload:
   - DOMAIN-SUFFIX,adobeoobe.com
   - DOMAIN-SUFFIX,adobeprojectm.com
   - DOMAIN-SUFFIX,adobesc.com
-  - DOMAIN-SUFFIX,adobesc.com
   - DOMAIN-SUFFIX,adobe-services.com
   - DOMAIN-SUFFIX,adobess.com
   - DOMAIN-SUFFIX,adobesunbreak.com
@@ -25,5 +24,6 @@ payload:
   - DOMAIN-SUFFIX,typekit.com
   - DOMAIN-SUFFIX,typekit.net
   - DOMAIN-SUFFIX,astockcdn.net
+# > Amazon
   - DOMAIN-SUFFIX,s3.amazonaws.com
   - DOMAIN-SUFFIX,elb.amazonaws.com
